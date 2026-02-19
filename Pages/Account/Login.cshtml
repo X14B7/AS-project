@@ -1,0 +1,53 @@
+@page
+@model AS_project.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Login";
+}
+
+<h1 class="mb-4">Login</h1>
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <input asp-for="Input.Password" class="form-control" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Login</button>
+    </div>
+<div class="col-12">
+    <a asp-page="/Account/ResetPasswordRequest">Forgot password?</a>
+</div>
+
+    <input asp-for="Input.RecaptchaToken" type="hidden" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://www.google.com/recaptcha/api.js?render=@Model.RecaptchaSiteKey"></script>
+    <script>
+        const loginForm = document.querySelector('form');
+        loginForm.addEventListener('submit', function (event) {
+            if (typeof grecaptcha === 'undefined') {
+                return;
+            }
+
+            event.preventDefault();
+            grecaptcha.ready(function () {
+                grecaptcha.execute('@Model.RecaptchaSiteKey', { action: 'login' }).then(function (token) {
+                    document.getElementById('Input_RecaptchaToken').value = token;
+                    loginForm.submit();
+                });
+            });
+        });
+    </script>
+}

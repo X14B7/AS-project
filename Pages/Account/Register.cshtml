@@ -1,0 +1,132 @@
+@page
+@model AS_project.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<h1 class="mb-4">Membership Registration</h1>
+
+<form method="post" enctype="multipart/form-data" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.FirstName" class="form-label"></label>
+        <input asp-for="Input.FirstName" class="form-control" />
+        <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.LastName" class="form-label"></label>
+        <input asp-for="Input.LastName" class="form-control" />
+        <span asp-validation-for="Input.LastName" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.CreditCardNo" class="form-label"></label>
+        <input asp-for="Input.CreditCardNo" class="form-control" />
+        <span asp-validation-for="Input.CreditCardNo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.MobileNo" class="form-label"></label>
+        <input asp-for="Input.MobileNo" class="form-control" />
+        <span asp-validation-for="Input.MobileNo" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Input.BillingAddress" class="form-label"></label>
+        <input asp-for="Input.BillingAddress" class="form-control" />
+        <span asp-validation-for="Input.BillingAddress" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Input.ShippingAddress" class="form-label"></label>
+        <input asp-for="Input.ShippingAddress" class="form-control" />
+        <span asp-validation-for="Input.ShippingAddress" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Email" class="form-label"></label>
+        <input asp-for="Input.Email" class="form-control" />
+        <span asp-validation-for="Input.Email" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Photo" class="form-label"></label>
+        <input asp-for="Input.Photo" class="form-control" accept=".jpg" />
+        <span asp-validation-for="Input.Photo" class="text-danger"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Password" class="form-label"></label>
+        <input asp-for="Input.Password" class="form-control" id="passwordInput" />
+        <span asp-validation-for="Input.Password" class="text-danger"></span>
+        <div class="form-text" id="passwordStrength">Password must be at least 12 characters with upper, lower, number, and special.</div>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+        <input asp-for="Input.ConfirmPassword" class="form-control" />
+        <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Register</button>
+    </div>
+
+    <input asp-for="Input.RecaptchaToken" type="hidden" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://www.google.com/recaptcha/api.js?render=@Model.RecaptchaSiteKey"></script>
+    <script>
+        const registerForm = document.querySelector('form');
+        registerForm.addEventListener('submit', function (event) {
+            if (typeof grecaptcha === 'undefined') {
+                return;
+            }
+
+            event.preventDefault();
+            grecaptcha.ready(function () {
+                grecaptcha.execute('@Model.RecaptchaSiteKey', { action: 'register' }).then(function (token) {
+                    document.getElementById('Input_RecaptchaToken').value = token;
+                    registerForm.submit();
+                });
+            });
+        });
+    </script>
+    <script>
+        const passwordInput = document.getElementById('passwordInput');
+        const passwordStrength = document.getElementById('passwordStrength');
+
+        function updateStrength() {
+            const value = passwordInput.value;
+            const hasUpper = /[A-Z]/.test(value);
+            const hasLower = /[a-z]/.test(value);
+            const hasNumber = /\d/.test(value);
+            const hasSpecial = /[^A-Za-z0-9]/.test(value);
+            const isLongEnough = value.length >= 12;
+            const passes = [hasUpper, hasLower, hasNumber, hasSpecial, isLongEnough].filter(Boolean).length;
+
+            if (value.length === 0) {
+                passwordStrength.textContent = 'Password must be at least 12 characters with upper, lower, number, and special.';
+                passwordStrength.className = 'form-text';
+                return;
+            }
+
+            if (passes >= 5) {
+                passwordStrength.textContent = 'Strong password.';
+                passwordStrength.className = 'form-text text-success';
+            } else if (passes >= 3) {
+                passwordStrength.textContent = 'Moderate password. Add more character types.';
+                passwordStrength.className = 'form-text text-warning';
+            } else {
+                passwordStrength.textContent = 'Weak password.';
+                passwordStrength.className = 'form-text text-danger';
+            }
+        }
+
+        passwordInput.addEventListener('input', updateStrength);
+    </script>
+}

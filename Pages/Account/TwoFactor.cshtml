@@ -1,0 +1,49 @@
+@page
+@model AS_project.Pages.Account.TwoFactorModel
+@{
+    ViewData["Title"] = "Two-Factor";
+}
+
+<h1 class="mb-4">Two-Factor Verification</h1>
+
+@if (Model.DemoCode != null)
+{
+    <div class="alert alert-info">Demo code: <strong>@Model.DemoCode</strong></div>
+}
+
+<form method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Input.Code" class="form-label"></label>
+        <input asp-for="Input.Code" class="form-control" autocomplete="one-time-code" />
+        <span asp-validation-for="Input.Code" class="text-danger"></span>
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Verify</button>
+    </div>
+
+    <input asp-for="Input.RecaptchaToken" type="hidden" />
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://www.google.com/recaptcha/api.js?render=@Model.RecaptchaSiteKey"></script>
+    <script>
+        const twoFactorForm = document.querySelector('form');
+        twoFactorForm.addEventListener('submit', function (event) {
+            if (typeof grecaptcha === 'undefined') {
+                return;
+            }
+
+            event.preventDefault();
+            grecaptcha.ready(function () {
+                grecaptcha.execute('@Model.RecaptchaSiteKey', { action: 'two_factor' }).then(function (token) {
+                    document.getElementById('Input_RecaptchaToken').value = token;
+                    twoFactorForm.submit();
+                });
+            });
+        });
+    </script>
+}

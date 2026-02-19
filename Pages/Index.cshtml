@@ -1,0 +1,28 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+<div class="text-center">
+    <h1 class="display-4">Welcome</h1>
+    @if (User.Identity?.IsAuthenticated == true && Model.Member != null)
+    {
+        <p>Signed in as @Model.Member.Email</p>
+        <div class="mt-4 text-start">
+            <h5>Profile</h5>
+            <ul class="list-group">
+                <li class="list-group-item"><strong>Name:</strong> @Model.Member.FirstName @Model.Member.LastName</li>
+                <li class="list-group-item"><strong>Mobile:</strong> @Model.Member.MobileNo</li>
+                <li class="list-group-item"><strong>Billing Address:</strong> @Model.Member.BillingAddress</li>
+                <li class="list-group-item"><strong>Shipping Address:</strong> @Model.Member.ShippingAddress</li>
+                <li class="list-group-item"><strong>Encrypted Card:</strong> @Model.Member.CreditCardEncrypted</li>
+                <li class="list-group-item"><strong>Last Login:</strong> @Model.Member.LastLoginAt</li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <p>Please register or sign in to continue.</p>
+    }
+</div>

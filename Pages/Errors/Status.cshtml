@@ -1,0 +1,14 @@
+@page "{statusCode:int}"
+@model AS_project.Pages.Errors.StatusModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<h1 class="text-danger">@Model.StatusCode</h1>
+<h2 class="text-danger">@Model.Message</h2>
+@if (Model.StatusCode == 409)
+{
+    <p class="text-muted">Your account is already open in another tab. Close the other tab and try again.</p>
+}
+
+<p>If you believe this is a mistake, please contact support.</p>
